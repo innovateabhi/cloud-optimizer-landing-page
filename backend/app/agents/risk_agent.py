@@ -1,12 +1,11 @@
 from app.database.connection import get_db_connection
 
 
-def calculate_risk():
-
+def calculate_risk(tenant_id=2):
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Get pending recommendations
+    # Get pending recommendations for this tenant
     cursor.execute(
         """
         SELECT
@@ -17,17 +16,16 @@ def calculate_risk():
             risk_level,
             confidence
         FROM recommendations
-        WHERE status = 'pending'
+        WHERE status = 'pending' AND tenant_id = %s
         ORDER BY id;
-        """
+        """,
+        (tenant_id,)
     )
 
     recommendations = cursor.fetchall()
-
     results = []
 
     for row in recommendations:
-
         (
             recommendation_id,
             resource_id,
@@ -37,44 +35,27 @@ def calculate_risk():
             current_confidence
         ) = row
 
-        print("\nRESOURCE")
-        print("-" * 60)
-        print("Resource:", resource_id)
-        print("Recommendation:", recommendation_type)
-        print("Estimated savings:", estimated_savings)
-
-        # ------------------------------------------------
-        # RISK CALCULATION
-        # ------------------------------------------------
-
         if recommendation_type == "STOP_INSTANCE":
-
-            risk_level = "HIGH"
-            confidence = 70
-
-        elif recommendation_type == "DOWNSIZE_INSTANCE":
-
-            risk_level = "MEDIUM"
-            confidence = 80
-
-        elif recommendation_type == "INVESTIGATE_OVERUTILIZATION":
-
             risk_level = "MEDIUM"
             confidence = 85
-
-        elif recommendation_type == "MONITOR":
-
+        elif recommendation_type == "DOWNSIZE_INSTANCE":
+            risk_level = "LOW"
+            confidence = 88
+        elif recommendation_type == "ARCHIVE_OR_TERMINATE_IDLE_EC2":
+            risk_level = "LOW"
+            confidence = 92
+        elif recommendation_type == "DELETE_UNATTACHED_EBS_VOLUME":
+            risk_level = "LOW"
+            confidence = 96
+        elif recommendation_type == "SNAPSHOT_AND_DELETE_IDLE_RDS":
             risk_level = "LOW"
             confidence = 90
-
+        elif recommendation_type == "INVESTIGATE_OVERUTILIZATION":
+            risk_level = "MEDIUM"
+            confidence = 85
         else:
-
             risk_level = "LOW"
             confidence = 95
-
-        # ------------------------------------------------
-        # UPDATE DATABASE
-        # ------------------------------------------------
 
         cursor.execute(
             """
@@ -99,24 +80,13 @@ def calculate_risk():
             "confidence": confidence
         })
 
-        print("Risk level:", risk_level)
-        print("Confidence:", confidence, "%")
-
     conn.commit()
-
     cursor.close()
     conn.close()
 
+    print(f"\n[Tenant {tenant_id}] Risk analysis evaluated for {len(results)} recommendations.")
     return results
 
 
 if __name__ == "__main__":
-
-    print("\nRISK AGENT")
-    print("=" * 60)
-
-    results = calculate_risk()
-
-    print("\n" + "=" * 60)
-    print("Risk analysis completed.")
-    print("Recommendations analyzed:", len(results))
+    calculate_risk(tenant_id=2)

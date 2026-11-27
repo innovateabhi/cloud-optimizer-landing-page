@@ -231,7 +231,15 @@ export const SetupWizardPage: React.FC = () => {
 
     try {
       // 1. Run live multi-agent analysis on real AWS account
-      const analysisPromise = fetch('/api/run-analysis', { method: 'POST' });
+      const analysisPromise = fetch('/api/run-analysis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tenantId,
+          plan: initialPlan,
+          region: selectedRegions[0] || 'ap-south-2'
+        })
+      });
 
       setTimeout(() => {
         setScanProgress(55);

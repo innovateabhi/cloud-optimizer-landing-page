@@ -10,8 +10,7 @@ from app.agents.recommendation_agent import generate_recommendations
 from app.database.connection import get_db_connection, is_mysql
 
 
-def create_analysis_run():
-
+def create_analysis_run(tenant_id=2):
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -19,26 +18,25 @@ def create_analysis_run():
         cursor.execute(
             """
             INSERT INTO analysis_runs
-            (status, resources_analyzed, recommendations_generated, estimated_savings)
-            VALUES (%s, %s, %s, %s)
+            (tenant_id, status, resources_analyzed, recommendations_generated, estimated_savings)
+            VALUES (%s, %s, %s, %s, %s)
             """,
-            ("running", 0, 0, 0)
+            (tenant_id, "running", 0, 0, 0)
         )
         run_id = cursor.lastrowid
     else:
         cursor.execute(
             """
             INSERT INTO analysis_runs
-            (status, resources_analyzed, recommendations_generated, estimated_savings)
-            VALUES (%s, %s, %s, %s)
+            (tenant_id, status, resources_analyzed, recommendations_generated, estimated_savings)
+            VALUES (%s, %s, %s, %s, %s)
             RETURNING id
             """,
-            ("running", 0, 0, 0)
+            (tenant_id, "running", 0, 0, 0)
         )
         run_id = cursor.fetchone()[0]
 
     conn.commit()
-
     cursor.close()
     conn.close()
 
@@ -54,12 +52,10 @@ def update_analysis_run(
     report_path=None,
     error_message=None
 ):
-
     conn = get_db_connection()
     cursor = conn.cursor()
 
     if status in ("completed", "failed"):
-
         cursor.execute(
             """
             UPDATE analysis_runs
@@ -84,9 +80,7 @@ def update_analysis_run(
                 run_id
             )
         )
-
     else:
-
         cursor.execute(
             """
             UPDATE analysis_runs
@@ -107,183 +101,95 @@ def update_analysis_run(
         )
 
     conn.commit()
-
     cursor.close()
     conn.close()
 
 
-def run_analysis():
-
-    run_id = create_analysis_run()
+def run_analysis(tenant_id=2, region=None):
+    run_id = create_analysis_run(tenant_id=tenant_id)
 
     print("\n")
     print("=" * 70)
     print("        CLOUD COST OPTIMIZATION ANALYSIS")
-    print("        RUN ID:", run_id)
+    print(f"        RUN ID: {run_id} | TENANT ID: {tenant_id} | REGION: {region or 'default'}")
     print("=" * 70)
 
     try:
-
-        # ==================================================
         # STEP 1 — RESOURCE DISCOVERY
-        # ==================================================
-
         print("\n[1/6] RESOURCE DISCOVERY")
         print("-" * 70)
+        discovered = discover_resources(tenant_id=tenant_id, region=region)
+        total_discovered = discovered.get("total", 0)
 
-        resources = discover_resources()
-
-        print(
-            f"Resources discovered: {len(resources)}"
-        )
-
-        # ==================================================
         # STEP 2 — MONITORING
-        # ==================================================
-
         print("\n[2/6] MONITORING")
         print("-" * 70)
-
-        monitor_resources()
-
+        monitor_resources(tenant_id=tenant_id, region=region)
         print("Monitoring completed.")
 
-        # ==================================================
         # STEP 3 — COST ANALYSIS
-        # ==================================================
-
         print("\n[3/6] COST ANALYSIS")
         print("-" * 70)
+        costs = calculate_ec2_costs(tenant_id=tenant_id, region=region)
+        print(f"Cost records processed: {len(costs)}")
 
-        costs = calculate_ec2_costs()
-
-        print(
-            f"Cost records processed: {len(costs)}"
-        )
-
-        # ==================================================
         # STEP 4 — OPTIMIZATION
-        # ==================================================
-
         print("\n[4/6] OPTIMIZATION")
         print("-" * 70)
+        optimization_results = generate_optimization_recommendations(tenant_id=tenant_id, region=region)
+        print(f"Resources analyzed: {len(optimization_results)}")
 
-        optimization_results = (
-            generate_optimization_recommendations()
-        )
-
-        print(
-            f"Resources analyzed: "
-            f"{len(optimization_results)}"
-        )
-
-        # ==================================================
         # STEP 5 — RISK ANALYSIS
-        # ==================================================
-
         print("\n[5/6] RISK ANALYSIS")
         print("-" * 70)
+        risk_results = calculate_risk(tenant_id=tenant_id)
+        print(f"Recommendations risk-analyzed: {len(risk_results)}")
 
-        risk_results = calculate_risk()
-
-        print(
-            f"Recommendations risk-analyzed: "
-            f"{len(risk_results)}"
-        )
-
-        # ==================================================
         # STEP 6 — FINAL RECOMMENDATIONS
-        # ==================================================
-
         print("\n[6/6] RECOMMENDATIONS")
         print("-" * 70)
+        recommendations = generate_recommendations(tenant_id=tenant_id)
+        print(f"Recommendations generated: {len(recommendations)}")
 
-        recommendations = generate_recommendations()
-
-        print(
-            f"Recommendations generated: "
-            f"{len(recommendations)}"
-        )
-
-        # ==================================================
-        # CALCULATE TOTAL SAVINGS
-        # ==================================================
-
+        # TOTAL SAVINGS
         estimated_savings = sum(
-            float(
-                r.get("estimated_savings", 0) or 0
-            )
+            float(r.get("estimated_savings", 0) or 0)
             for r in recommendations
         )
 
-        # ==================================================
         # UPDATE ANALYSIS RUN
-        # ==================================================
-
         update_analysis_run(
             run_id=run_id,
             status="completed",
-            resources_analyzed=len(resources),
-            recommendations_generated=len(
-                recommendations
-            ),
+            resources_analyzed=total_discovered,
+            recommendations_generated=len(recommendations),
             estimated_savings=estimated_savings
         )
 
-        # ==================================================
-        # SUMMARY
-        # ==================================================
-
-        print("\n")
-        print("=" * 70)
+        print("\n" + "=" * 70)
         print("              ANALYSIS COMPLETED")
-        print("=" * 70)
-
-        print("Run ID:", run_id)
-        print("Resources:", len(resources))
-        print("Costs:", len(costs))
-        print(
-            "Optimizations:",
-            len(optimization_results)
-        )
-        print(
-            "Risk analyses:",
-            len(risk_results)
-        )
-        print(
-            "Recommendations:",
-            len(recommendations)
-        )
-        print(
-            "Estimated savings:",
-            round(estimated_savings, 4),
-            "USD/month"
-        )
+        print(f"Run ID: {run_id} | Discovered: {total_discovered} | Savings: ${estimated_savings:.2f}/mo")
+        print("=" * 70 + "\n")
 
         return {
             "run_id": run_id,
-            "resources": resources,
-            "costs": costs,
-            "optimizations": optimization_results,
-            "risks": risk_results,
-            "recommendations": recommendations,
-            "estimated_savings": estimated_savings
+            "tenant_id": tenant_id,
+            "region": region,
+            "resources_analyzed": total_discovered,
+            "recommendations_generated": len(recommendations),
+            "estimated_savings": estimated_savings,
+            "recommendations": recommendations
         }
 
     except Exception as e:
-
-        print("\nANALYSIS FAILED")
-        print(str(e))
-
+        print("Error during analysis:", str(e))
         update_analysis_run(
             run_id=run_id,
             status="failed",
             error_message=str(e)
         )
-
-        raise
+        raise e
 
 
 if __name__ == "__main__":
-
-    run_analysis()
+    run_analysis(tenant_id=2)

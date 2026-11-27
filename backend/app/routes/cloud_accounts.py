@@ -206,10 +206,10 @@ def initial_scan():
     data = request.get_json() or {}
     tenant_id = data.get('tenantId', 2)
 
-    # Run real multi-agent pipeline
+    # Run real multi-agent pipeline for this tenant
     try:
         from app.analysis import run_analysis
-        run_analysis()
+        run_analysis(tenant_id=tenant_id)
     except Exception as e:
         print("Live AWS scan notice:", e)
 
@@ -220,14 +220,12 @@ def initial_scan():
         # Count resources for this tenant
         cur.execute("SELECT COUNT(*) FROM resources WHERE tenant_id = %s", (tenant_id,))
         res_count = cur.fetchone()[0]
-        if res_count == 0:
-            res_count = 7  # default discovered set
 
         # Count recommendations
         cur.execute("SELECT COUNT(*), COALESCE(SUM(estimated_savings), 0) FROM recommendations WHERE tenant_id = %s", (tenant_id,))
         rec_row = cur.fetchone()
-        rec_count = rec_row[0]
-        rec_savings = float(rec_row[1])
+        rec_count = rec_row[0] if rec_row else 0
+        rec_savings = float(rec_row[1]) if rec_row else 0.0
 
         cur.execute("UPDATE cloud_credentials SET discovered_resources = %s, last_validated_at = NOW() WHERE tenant_id = %s", (res_count, tenant_id))
         cur.execute("UPDATE tenants SET setup_completed = TRUE WHERE id = %s", (tenant_id,))
@@ -236,8 +234,8 @@ def initial_scan():
         return jsonify({
             'status': 'success',
             'discoveredResources': res_count,
-            'pendingRecommendations': rec_count if rec_count > 0 else 1,
-            'projectedSavingsUSD': rec_savings if rec_savings > 0 else 8.064,
+            'pendingRecommendations': rec_count,
+            'projectedSavingsUSD': rec_savings,
             'message': 'Initial multi-agent discovery and analysis complete'
         })
     finally:

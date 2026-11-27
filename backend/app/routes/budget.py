@@ -40,17 +40,29 @@ def get_budget():
         currency = currency or 'USD'
         threshold = int(threshold or 85)
 
-        # Calculate real current monthly spend from costs table for active resources
+        # Calculate real current monthly spend from costs table for tenant resources
         cur.execute("""
             SELECT COALESCE(SUM(c.cost_amount), 0)
             FROM costs c
-            JOIN resources r ON c.resource_id = r.resource_id
-            WHERE r.state = 'running'
-        """)
+            WHERE c.tenant_id = %s
+        """, (tenant_id,))
         current_spend_row = cur.fetchone()
-        current_spend = float(current_spend_row[0] or 8.064)
+        current_spend = float(current_spend_row[0] or 0)
         if current_spend == 0:
-            current_spend = 8.064
+            # Fallback to computing from active/provisioned resources for tenant
+            cur.execute("""
+                SELECT COALESCE(SUM(CASE 
+                    WHEN resource_type = 'EC2' AND state = 'running' THEN 14.60
+                    WHEN resource_type = 'EC2' THEN 1.20
+                    WHEN resource_type = 'RDS' THEN 2.40
+                    WHEN resource_type = 'EBS' THEN 0.80
+                    ELSE 0.50
+                END), 0)
+                FROM resources
+                WHERE tenant_id = %s
+            """, (tenant_id,))
+            res_spend = cur.fetchone()
+            current_spend = float(res_spend[0] or 0)
 
         # Calculate percent
         percent_consumed = (current_spend / budget_limit * 100) if budget_limit > 0 else 0

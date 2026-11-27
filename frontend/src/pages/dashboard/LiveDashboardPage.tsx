@@ -187,6 +187,7 @@ export const LiveDashboardPage: React.FC = () => {
   const [resFilter, setResFilter] = useState<'all' | 'running' | 'stopped'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
+  const [selectedRegion, setSelectedRegion] = useState('ap-south-2');
 
   // Budget & HTML Alert State
   const [budget, setBudget] = useState<BudgetData | null>(null);
@@ -351,24 +352,33 @@ export const LiveDashboardPage: React.FC = () => {
 
   // Run the real 6-agent analysis pipeline
   const handleRunAnalysis = async () => {
+    const tid = searchParams.get('tenant_id') || localStorage.getItem('cloud_optimizer_tenant_id') || (currentPlan === 'free' ? '1' : currentPlan === 'business' ? '3' : '2');
     try {
       setAnalyzing(true);
-      setAnalysisProgress('Running Multi-Agent Optimization Pipeline against live AWS...');
+      setAnalysisProgress(`Running Multi-Agent Optimization Pipeline against live AWS (${selectedRegion})...`);
       
-      const res = await fetch('/api/run-analysis', { method: 'POST' });
+      const res = await fetch('/api/run-analysis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tenantId: parseInt(tid, 10),
+          plan: currentPlan,
+          region: selectedRegion
+        })
+      });
       const data = await res.json();
 
       if (data.status === 'success') {
         confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
-        triggerToast('Live AWS analysis completed! Telemetry, recommendations, and budget updated.');
-        await fetchData();
+        triggerToast(`Live AWS analysis completed for ${selectedRegion}! Telemetry, recommendations, and budget updated.`);
+        await fetchData(currentPlan, String(tid));
       } else {
         triggerToast(`Analysis notice: ${data.message || 'Telemetry updated'}`);
-        await fetchData();
+        await fetchData(currentPlan, String(tid));
       }
     } catch (err: any) {
       triggerToast(`Analysis request completed: ${err.message}`);
-      await fetchData();
+      await fetchData(currentPlan, String(tid));
     } finally {
       setAnalyzing(false);
       setAnalysisProgress(null);
@@ -1380,7 +1390,7 @@ export const LiveDashboardPage: React.FC = () => {
                               </div>
                               <div>
                                 <div className="font-display font-extrabold text-sm text-slate-900">
-                                  {rec.recommendation_type.replace('_', ' ')}
+                                  {rec.recommendation_type.replace(/_/g, ' ')}
                                 </div>
                                 <div className="font-mono text-[11px] text-slate-400">
                                   Target: {rec.resource_id}

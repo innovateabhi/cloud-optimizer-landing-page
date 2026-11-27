@@ -8,12 +8,18 @@ dashboard_bp = Blueprint("dashboard", __name__)
 
 def resolve_tenant_id():
     tid = request.args.get("tenant_id")
+    if not tid and request.is_json:
+        data = request.get_json(silent=True) or {}
+        tid = data.get("tenantId") or data.get("tenant_id")
     if tid:
         try:
             return int(tid)
-        except ValueError:
+        except (ValueError, TypeError):
             pass
     plan = request.args.get("plan")
+    if not plan and request.is_json:
+        data = request.get_json(silent=True) or {}
+        plan = data.get("plan")
     if plan == "free":
         return 1
     elif plan == "starter":
@@ -60,7 +66,6 @@ def reports_page():
 
 @dashboard_bp.route("/api/health")
 def health():
-
     return jsonify({
         "status": "ok",
         "service": "Cloud Cost Optimization API"
@@ -73,16 +78,9 @@ def health():
 
 @dashboard_bp.route("/api/dashboard/summary")
 def dashboard_summary_api():
-
     conn = get_db_connection()
     cursor = conn.cursor()
     tid = resolve_tenant_id()
-
-    # If tenant has no dedicated resources yet, fallback to real discovered AWS resources (tenant_id = 2)
-    if tid:
-        cursor.execute("SELECT COUNT(*) FROM resources WHERE tenant_id = %s", (tid,))
-        if cursor.fetchone()[0] == 0:
-            tid = 2
 
     # 1. Total resources count & types
     if tid:
@@ -118,12 +116,21 @@ def dashboard_summary_api():
     actions_count = cursor.fetchone()[0]
 
     # 4. Latest analysis run
-    cursor.execute("""
-        SELECT id, started_at, completed_at, status, estimated_savings
-        FROM analysis_runs
-        ORDER BY id DESC
-        LIMIT 1
-    """)
+    if tid:
+        cursor.execute("""
+            SELECT id, started_at, completed_at, status, estimated_savings
+            FROM analysis_runs
+            WHERE tenant_id = %s
+            ORDER BY id DESC
+            LIMIT 1
+        """, (tid,))
+    else:
+        cursor.execute("""
+            SELECT id, started_at, completed_at, status, estimated_savings
+            FROM analysis_runs
+            ORDER BY id DESC
+            LIMIT 1
+        """)
     last_run = cursor.fetchone()
     last_run_data = None
     if last_run:
@@ -157,7 +164,6 @@ def dashboard_summary_api():
 
 @dashboard_bp.route("/api/recommendations/<int:rec_id>/approve", methods=["POST"])
 def approve_recommendation_api(rec_id):
-
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -199,7 +205,6 @@ def approve_recommendation_api(rec_id):
 
 @dashboard_bp.route("/api/recommendations/<int:rec_id>/reject", methods=["POST"])
 def reject_recommendation_api(rec_id):
-
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -220,21 +225,21 @@ def reject_recommendation_api(rec_id):
 
 @dashboard_bp.route("/api/run-analysis", methods=["POST"])
 def run_analysis_api():
-
     try:
+        data = request.get_json(silent=True) or {}
+        tid = data.get("tenantId") or data.get("tenant_id") or resolve_tenant_id() or 2
+        region = data.get("region") or request.args.get("region")
 
-        result = run_analysis()
+        result = run_analysis(tenant_id=tid, region=region)
 
         return jsonify({
             "status": "success",
-            "message": "Cloud cost analysis completed successfully.",
+            "message": f"Live AWS multi-agent analysis completed successfully for tenant #{tid}.",
             "data": result
         })
 
     except Exception as e:
-
         print("Analysis error:", str(e))
-
         return jsonify({
             "status": "error",
             "message": "Analysis failed.",
@@ -248,7 +253,6 @@ def run_analysis_api():
 
 @dashboard_bp.route("/api/resources")
 def resources_api():
-
     conn = get_db_connection()
     cursor = conn.cursor()
     tid = resolve_tenant_id()
@@ -270,11 +274,6 @@ def resources_api():
         max_resources = 500
     elif plan == "enterprise":
         max_resources = 10000
-
-    if tid:
-        cursor.execute("SELECT COUNT(*) FROM resources WHERE tenant_id = %s", (tid,))
-        if cursor.fetchone()[0] == 0:
-            tid = 2
 
     if tid:
         cursor.execute("""
@@ -307,14 +306,11 @@ def resources_api():
         """, (max_resources,))
 
     rows = cursor.fetchall()
-
     cursor.close()
     conn.close()
 
     resources = []
-
     for row in rows:
-
         resources.append({
             "resource_id": row[0],
             "resource_type": row[1],
@@ -341,15 +337,9 @@ def resources_api():
 
 @dashboard_bp.route("/api/recommendations")
 def recommendations_api():
-
     conn = get_db_connection()
     cursor = conn.cursor()
     tid = resolve_tenant_id()
-
-    if tid:
-        cursor.execute("SELECT COUNT(*) FROM recommendations WHERE tenant_id = %s", (tid,))
-        if cursor.fetchone()[0] == 0:
-            tid = 2
 
     if tid:
         cursor.execute("""
@@ -383,14 +373,11 @@ def recommendations_api():
         """)
 
     rows = cursor.fetchall()
-
     cursor.close()
     conn.close()
 
     recommendations = []
-
     for row in rows:
-
         recommendations.append({
             "id": row[0],
             "resource_id": row[1],
@@ -414,7 +401,6 @@ def recommendations_api():
 
 @dashboard_bp.route("/api/actions")
 def actions_api():
-
     conn = get_db_connection()
     cursor = conn.cursor()
     tid = resolve_tenant_id()
@@ -450,14 +436,11 @@ def actions_api():
         """)
 
     rows = cursor.fetchall()
-
     cursor.close()
     conn.close()
 
     actions = []
-
     for row in rows:
-
         actions.append({
             "id": row[0],
             "resource_id": row[1],
@@ -489,34 +472,48 @@ def actions_api():
 
 @dashboard_bp.route("/api/reports")
 def reports_api():
-
     conn = get_db_connection()
     cursor = conn.cursor()
+    tid = resolve_tenant_id()
 
-    cursor.execute("""
-        SELECT
-            id,
-            started_at,
-            completed_at,
-            status,
-            resources_analyzed,
-            recommendations_generated,
-            estimated_savings,
-            report_path,
-            error_message
-        FROM analysis_runs
-        ORDER BY id DESC
-    """)
+    if tid:
+        cursor.execute("""
+            SELECT
+                id,
+                started_at,
+                completed_at,
+                status,
+                resources_analyzed,
+                recommendations_generated,
+                estimated_savings,
+                report_path,
+                error_message
+            FROM analysis_runs
+            WHERE tenant_id = %s
+            ORDER BY id DESC
+        """, (tid,))
+    else:
+        cursor.execute("""
+            SELECT
+                id,
+                started_at,
+                completed_at,
+                status,
+                resources_analyzed,
+                recommendations_generated,
+                estimated_savings,
+                report_path,
+                error_message
+            FROM analysis_runs
+            ORDER BY id DESC
+        """)
 
     rows = cursor.fetchall()
-
     cursor.close()
     conn.close()
 
     reports = []
-
     for row in rows:
-
         reports.append({
             "id": row[0],
             "started_at": (
@@ -542,29 +539,40 @@ def reports_api():
         "data": reports
     })
 
+
 # ============================================================
 # DOWNLOAD LATEST PDF REPORT
 # ============================================================
 
 @dashboard_bp.route("/api/reports/latest/pdf")
 def download_latest_pdf():
-
     import os
 
     conn = get_db_connection()
     cursor = conn.cursor()
+    tid = resolve_tenant_id()
 
-    cursor.execute("""
-        SELECT report_path
-        FROM analysis_runs
-        WHERE status = 'completed'
-          AND report_path IS NOT NULL
-        ORDER BY id DESC
-        LIMIT 1
-    """)
+    if tid:
+        cursor.execute("""
+            SELECT report_path
+            FROM analysis_runs
+            WHERE status = 'completed'
+              AND report_path IS NOT NULL
+              AND tenant_id = %s
+            ORDER BY id DESC
+            LIMIT 1
+        """, (tid,))
+    else:
+        cursor.execute("""
+            SELECT report_path
+            FROM analysis_runs
+            WHERE status = 'completed'
+              AND report_path IS NOT NULL
+            ORDER BY id DESC
+            LIMIT 1
+        """)
 
     row = cursor.fetchone()
-
     cursor.close()
     conn.close()
 
@@ -575,7 +583,6 @@ def download_latest_pdf():
         }), 404
 
     report_path = row[0]
-
     if not os.path.exists(report_path):
         return jsonify({
             "status": "error",
