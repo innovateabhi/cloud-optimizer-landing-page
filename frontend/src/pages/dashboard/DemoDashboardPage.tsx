@@ -783,10 +783,10 @@ export const DemoDashboardPage: React.FC = () => {
         </aside>
 
         {/* WORKSPACE AREA */}
-        <main className="flex-1 overflow-y-auto flex flex-col min-w-0 w-full">
+        <main className="flex-1 h-[calc(100vh-4rem)] overflow-y-auto flex flex-col min-w-0 w-full">
           
           {/* TOP CONTROLS & FILTER BAR */}
-          <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-20 shadow-2xs w-full">
+          <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 shadow-2xs w-full">
             
             {/* Title / Tab Breadcrumb */}
             <div className="flex items-center gap-2">
