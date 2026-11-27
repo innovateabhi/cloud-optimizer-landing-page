@@ -82,6 +82,19 @@ def dashboard_summary_api():
     cursor = conn.cursor()
     tid = resolve_tenant_id()
 
+    # If tenant has no resources yet, auto-run real multi-agent cloud discovery
+    if tid:
+        cursor.execute("SELECT COUNT(*) FROM resources WHERE tenant_id = %s", (tid,))
+        if cursor.fetchone()[0] == 0:
+            cursor.close()
+            conn.close()
+            try:
+                run_analysis(tenant_id=tid)
+            except Exception as e:
+                print(f"Auto-discovery notice for tenant {tid}: {e}")
+            conn = get_db_connection()
+            cursor = conn.cursor()
+
     # 1. Total resources count & types
     if tid:
         cursor.execute("SELECT COUNT(*), resource_type FROM resources WHERE tenant_id = %s GROUP BY resource_type", (tid,))
@@ -274,6 +287,18 @@ def resources_api():
         max_resources = 500
     elif plan == "enterprise":
         max_resources = 10000
+
+    if tid:
+        cursor.execute("SELECT COUNT(*) FROM resources WHERE tenant_id = %s", (tid,))
+        if cursor.fetchone()[0] == 0:
+            cursor.close()
+            conn.close()
+            try:
+                run_analysis(tenant_id=tid)
+            except Exception as e:
+                print(f"Auto-discovery notice for tenant {tid}: {e}")
+            conn = get_db_connection()
+            cursor = conn.cursor()
 
     if tid:
         cursor.execute("""

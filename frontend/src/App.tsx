@@ -39,8 +39,8 @@ export const App: React.FC = () => {
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-service" element={<TermsOfServicePage />} />
 
-        {/* Interactive Demo Sandbox */}
-        <Route path="/demo" element={<DemoDashboardPage />} />
+        {/* Real Live Dashboard Sandbox (Fetches live AWS data) */}
+        <Route path="/demo" element={<LiveDashboardPage />} />
 
         {/* Real Production SaaS Dashboard (Protected by authentication) */}
         <Route 

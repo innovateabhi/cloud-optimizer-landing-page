@@ -139,8 +139,12 @@ export const LiveDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   
   // Active Plan State (Free, Starter, Business, Enterprise)
-  const initialPlan = (searchParams.get('plan') as any) || localStorage.getItem('cloud_optimizer_plan') || 'starter';
-  const tenantParam = searchParams.get('tenant') || localStorage.getItem('cloud_optimizer_tenant') || (initialPlan === 'free' ? 'Acme Cloud Labs' : initialPlan === 'business' ? 'GlobalScale Logistics' : 'TechNova Solutions');
+  const storedPlan = (localStorage.getItem('cloud_optimizer_plan') as any) || 'starter';
+  const storedTenant = localStorage.getItem('cloud_optimizer_tenant');
+  const storedTid = localStorage.getItem('cloud_optimizer_tenant_id');
+
+  const initialPlan = (searchParams.get('plan') as any) || storedPlan;
+  const tenantParam = searchParams.get('tenant') || storedTenant || (initialPlan === 'free' ? 'Acme Cloud Labs' : initialPlan === 'business' ? 'GlobalScale Logistics' : 'TechNova Solutions');
 
   const [currentPlan, setCurrentPlan] = useState<'free' | 'starter' | 'business' | 'enterprise'>(initialPlan);
   const [activeTab, setActiveTab] = useState<
@@ -301,7 +305,8 @@ export const LiveDashboardPage: React.FC = () => {
   const fetchData = async (targetPlan = currentPlan, targetTid?: string) => {
     try {
       setLoading(true);
-      const tid = targetTid || searchParams.get('tenant_id') || (targetPlan === 'free' ? '1' : targetPlan === 'business' ? '3' : '2');
+      const storedTid = localStorage.getItem('cloud_optimizer_tenant_id');
+      const tid = targetTid || searchParams.get('tenant_id') || storedTid || (targetPlan === 'free' ? '1' : targetPlan === 'business' ? '3' : '2');
       const query = `?plan=${targetPlan}&tenant_id=${tid}`;
 
       const [sumRes, resRes, recRes, actRes, repRes, budRes] = await Promise.all([
@@ -314,7 +319,15 @@ export const LiveDashboardPage: React.FC = () => {
       ]);
 
       if (sumRes.status === 'success') setSummary(sumRes.data);
-      if (resRes.status === 'success') setResources(resRes.data || []);
+      if (resRes.status === 'success') {
+        const discovered = resRes.data || [];
+        setResources(discovered);
+        // If tenant has 0 resources, auto-trigger live AWS discovery scan
+        if (discovered.length === 0 && !hasAutoRefreshed.current) {
+          hasAutoRefreshed.current = true;
+          handleRunAnalysis();
+        }
+      }
       if (recRes.status === 'success') setRecommendations(recRes.data || []);
       if (actRes.status === 'success') setActions(actRes.data || []);
       if (repRes.status === 'success') setReports(repRes.data || []);
@@ -335,8 +348,10 @@ export const LiveDashboardPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const p = searchParams.get('plan');
-    const tid = searchParams.get('tenant_id') || (p === 'free' ? '1' : p === 'business' ? '3' : '2');
+    const storedPlan = (localStorage.getItem('cloud_optimizer_plan') as any) || 'starter';
+    const storedTid = localStorage.getItem('cloud_optimizer_tenant_id');
+    const p = (searchParams.get('plan') as any) || storedPlan;
+    const tid = searchParams.get('tenant_id') || storedTid || (p === 'free' ? '1' : p === 'business' ? '3' : '2');
     if (p && ['free', 'starter', 'business', 'enterprise'].includes(p)) {
       setCurrentPlan(p as any);
     }
@@ -346,13 +361,14 @@ export const LiveDashboardPage: React.FC = () => {
       hasAutoRefreshed.current = true;
       handleRunAnalysis();
     } else {
-      fetchData((p as any) || currentPlan, tid);
+      fetchData(p || currentPlan, tid);
     }
   }, [searchParams]);
 
   // Run the real 6-agent analysis pipeline
   const handleRunAnalysis = async () => {
-    const tid = searchParams.get('tenant_id') || localStorage.getItem('cloud_optimizer_tenant_id') || (currentPlan === 'free' ? '1' : currentPlan === 'business' ? '3' : '2');
+    const storedTid = localStorage.getItem('cloud_optimizer_tenant_id');
+    const tid = searchParams.get('tenant_id') || storedTid || (currentPlan === 'free' ? '1' : currentPlan === 'business' ? '3' : '2');
     try {
       setAnalyzing(true);
       setAnalysisProgress(`Running Multi-Agent Optimization Pipeline against live AWS (${selectedRegion})...`);
