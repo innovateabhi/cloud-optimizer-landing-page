@@ -683,7 +683,7 @@ export const DemoDashboardPage: React.FC = () => {
       {/* ========================================================
           MAIN APP LAYOUT (Sidebar + Content Workspace)
          ======================================================== */}
-      <div className="flex flex-1 relative">
+      <div className="flex flex-1 relative w-full min-w-0">
         
         {/* LEFT PERMANENTLY FIXED NAVIGATION SIDEBAR */}
         <aside className="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between shrink-0 hidden md:flex sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto z-30">
@@ -783,10 +783,10 @@ export const DemoDashboardPage: React.FC = () => {
         </aside>
 
         {/* WORKSPACE AREA */}
-        <main className="flex-1 overflow-y-auto flex flex-col">
+        <main className="flex-1 overflow-y-auto flex flex-col min-w-0 w-full">
           
           {/* TOP CONTROLS & FILTER BAR */}
-          <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20 shadow-2xs">
+          <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-20 shadow-2xs w-full">
             
             {/* Title / Tab Breadcrumb */}
             <div className="flex items-center gap-2">
@@ -935,7 +935,7 @@ export const DemoDashboardPage: React.FC = () => {
           )}
 
           {/* VIEW WORKSPACE */}
-          <div className="p-6 space-y-6 flex-1">
+          <div className="p-4 sm:p-6 space-y-6 flex-1 min-w-0 max-w-7xl w-full mx-auto">
 
             {/* ========================================================
                 TAB 1: OVERVIEW & KPIS
@@ -944,7 +944,7 @@ export const DemoDashboardPage: React.FC = () => {
               <div className="space-y-6">
                 
                 {/* 4 KPI Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
                     <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
                       <span>Monthly Cloud Run Rate</span>

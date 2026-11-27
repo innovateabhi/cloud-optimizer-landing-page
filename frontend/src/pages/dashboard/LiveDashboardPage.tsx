@@ -475,39 +475,39 @@ export const LiveDashboardPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 w-full overflow-x-hidden">
       
       {/* ========================================================
           TOP APP HEADER & PLAN STATUS BAR (PREMIUM LIGHT GLASSMORPHIC)
          ======================================================== */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 h-16 flex items-center justify-between gap-4 shadow-[0_1px_3px_0_rgba(0,0,0,0.03)] shrink-0">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 shadow-[0_1px_3px_0_rgba(0,0,0,0.03)] shrink-0 w-full max-w-full">
         
         {/* Left: Brand Logo & Workspace Pill */}
-        <div className="flex items-center gap-3.5">
-          <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity">
+        <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+          <Link to="/" className="flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity shrink-0">
             <CloudOptimizerLogo size="sm" />
           </Link>
 
-          <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+          <div className="h-5 w-px bg-slate-200 hidden sm:block shrink-0" />
 
           {/* Active Workspace & Plan Tag */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/90 shadow-2xs">
-            <Building2 className="w-3.5 h-3.5 text-slate-400" />
-            <span className="font-bold text-xs text-slate-900 max-w-[140px] truncate" title={tenantParam}>
+          <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/90 shadow-2xs shrink min-w-0">
+            <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="font-bold text-xs text-slate-900 max-w-[90px] sm:max-w-[150px] truncate" title={tenantParam}>
               {tenantParam}
             </span>
-            <span className="relative flex h-2 w-2">
+            <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className={`px-2 py-0.5 rounded-full font-extrabold text-[10px] uppercase tracking-wider border ${planInfo.badgeStyle}`}>
+            <span className={`px-1.5 sm:px-2 py-0.5 rounded-full font-extrabold text-[9px] sm:text-[10px] uppercase tracking-wider border shrink-0 ${planInfo.badgeStyle}`}>
               {planInfo.name}
             </span>
           </div>
         </div>
 
         {/* Center / Right Quick Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           
           {/* AWS Region Node */}
           <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600">
@@ -517,11 +517,11 @@ export const LiveDashboardPage: React.FC = () => {
           </div>
 
           {/* Currency Toggle (USD $ / INR ₹) */}
-          <div className="flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 font-bold text-xs">
+          <div className="flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 font-bold text-xs shrink-0">
             <button
               type="button"
               onClick={() => setCurrency('USD')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 currency === 'USD'
                   ? 'bg-white text-slate-900 shadow-xs font-black'
                   : 'text-slate-500 hover:text-slate-900'
@@ -533,10 +533,10 @@ export const LiveDashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setCurrency('INR')}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 currency === 'INR'
                   ? 'bg-white text-slate-900 shadow-xs font-black'
-              : 'text-slate-500 hover:text-slate-900'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
               title="View metrics in INR (₹)"
             >
@@ -548,7 +548,7 @@ export const LiveDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowAiAssistant(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 hover:from-blue-100 hover:to-indigo-100 text-[#2563EB] border border-blue-200/80 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 hover:from-blue-100 hover:to-indigo-100 text-[#2563EB] border border-blue-200/80 font-bold text-xs shadow-2xs transition-all cursor-pointer shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
             <span className="hidden sm:inline">AI Copilot</span>
@@ -557,18 +557,18 @@ export const LiveDashboardPage: React.FC = () => {
           {/* Cloud IAM / Setup Wizard Link */}
           <Link
             to={`/setup-wizard?plan=${currentPlan}&tenant=${encodeURIComponent(tenantParam)}`}
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 font-semibold text-xs transition-colors"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 font-semibold text-xs transition-colors shrink-0"
             title="Configure Cloud IAM Credentials & Multi-Region Setup"
           >
             <Key className="w-3.5 h-3.5 text-slate-500" />
-            <span className="hidden xl:inline">Cloud IAM</span>
+            <span>Cloud IAM</span>
           </Link>
 
           {/* Platform Superadmin Link - Only for Admins */}
           {isPlatformAdmin && (
             <Link
               to="/admin"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-900 border border-amber-300/80 font-bold text-xs transition-colors shadow-2xs"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-900 border border-amber-300/80 font-bold text-xs transition-colors shadow-2xs shrink-0"
               title="Open Platform Owner Admin Console"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
@@ -577,24 +577,24 @@ export const LiveDashboardPage: React.FC = () => {
           )}
 
           {/* User Profile Pill & Dropdown */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-all cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 sm:pr-2.5 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition-all cursor-pointer shadow-2xs shrink-0"
             >
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-[11px] flex items-center justify-center shadow-xs">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-[11px] flex items-center justify-center shadow-xs shrink-0">
                 {(currentUser?.name || tenantParam || 'CO').slice(0, 2).toUpperCase()}
               </div>
-              <div className="text-left hidden sm:block leading-tight">
-                <div className="font-bold text-xs text-slate-900 max-w-[100px] truncate">
+              <div className="text-left hidden sm:block leading-tight min-w-0">
+                <div className="font-bold text-xs text-slate-900 max-w-[80px] sm:max-w-[110px] truncate">
                   {currentUser?.name || tenantParam}
                 </div>
                 <div className="text-[10px] text-slate-400 capitalize truncate">
                   {currentUser?.role || `${currentPlan} Tier`}
                 </div>
               </div>
-              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform shrink-0 ${userMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Dropdown Menu */}
@@ -673,7 +673,7 @@ export const LiveDashboardPage: React.FC = () => {
       {/* ========================================================
           MAIN APP LAYOUT (Sidebar + Content Workspace)
          ======================================================== */}
-      <div className="flex flex-1 relative">
+      <div className="flex flex-1 relative w-full min-w-0">
         
         {/* FIXED LEFT SIDEBAR */}
         <aside className="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between shrink-0 hidden md:flex sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto z-30">
@@ -817,13 +817,13 @@ export const LiveDashboardPage: React.FC = () => {
         </aside>
 
         {/* MAIN CONTENT WORKSPACE */}
-        <main className="flex-1 overflow-y-auto flex flex-col">
+        <main className="flex-1 overflow-y-auto flex flex-col min-w-0 w-full">
           
           {/* TOP CONTROLS & SUBHEADER */}
-          <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20 shadow-2xs">
+          <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-20 shadow-2xs w-full">
             
-            <div className="flex items-center gap-2">
-              <span className="font-display font-extrabold text-base text-slate-900 capitalize">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-display font-extrabold text-sm sm:text-base text-slate-900 capitalize truncate">
                 {activeTab === 'overview' && `${planInfo.name} • Infrastructure Overview`}
                 {activeTab === 'resources' && 'Discovered Cloud Resource Inventory'}
                 {activeTab === 'recommendations' && 'AI Rightsizing & Governance Queue'}
@@ -834,7 +834,7 @@ export const LiveDashboardPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => handleRunAnalysis()}
@@ -855,7 +855,7 @@ export const LiveDashboardPage: React.FC = () => {
           </header>
 
           {/* MAIN TAB CONTENT */}
-          <div className="p-6 space-y-6 flex-1 max-w-7xl w-full mx-auto">
+          <div className="p-4 sm:p-6 space-y-6 flex-1 max-w-7xl w-full mx-auto min-w-0">
             
             {/* Analyzing Progress Overlay Banner */}
             {analyzing && (
@@ -901,60 +901,60 @@ export const LiveDashboardPage: React.FC = () => {
                 )}
 
                 {/* Metric Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   
                   {/* Discovered Assets */}
-                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3 min-w-0">
                     <div className="flex items-center justify-between text-slate-500">
                       <span className="text-xs font-bold uppercase tracking-wider">Discovered Assets</span>
-                      <Server className="w-4 h-4 text-[#2563EB]" />
+                      <Server className="w-4 h-4 text-[#2563EB] shrink-0" />
                     </div>
-                    <div className="font-display font-extrabold text-2xl text-slate-900">
+                    <div className="font-display font-extrabold text-2xl text-slate-900 truncate">
                       {currentPlan === 'free' ? `${Math.min(5, resources.length)} / 5` : resources.length}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500 truncate">
                       Max quota for {planInfo.name}: {planInfo.maxResources}
                     </div>
                   </div>
 
                   {/* Monthly Savings Opportunity */}
-                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3 min-w-0">
                     <div className="flex items-center justify-between text-slate-500">
                       <span className="text-xs font-bold uppercase tracking-wider">Potential Monthly Savings</span>
-                      <DollarSign className="w-4 h-4 text-emerald-600" />
+                      <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
                     </div>
-                    <div className="font-display font-extrabold text-2xl text-emerald-600">
+                    <div className="font-display font-extrabold text-2xl text-emerald-600 truncate">
                       +{formatMoney(summary?.potential_monthly_savings_usd ?? 8.064)}/mo
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500 truncate">
                       From {recommendations.length} optimization rules
                     </div>
                   </div>
 
                   {/* Recommendations */}
-                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3 min-w-0">
                     <div className="flex items-center justify-between text-slate-500">
                       <span className="text-xs font-bold uppercase tracking-wider">AI Proposals</span>
-                      <Zap className="w-4 h-4 text-amber-500" />
+                      <Zap className="w-4 h-4 text-amber-500 shrink-0" />
                     </div>
-                    <div className="font-display font-extrabold text-2xl text-slate-900">
+                    <div className="font-display font-extrabold text-2xl text-slate-900 truncate">
                       {planInfo.hasAiRecommendations ? recommendations.length : 'Locked (Free)'}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500 truncate">
                       {planInfo.hasAiRecommendations ? 'Actionable rightsizing' : 'Requires Starter plan'}
                     </div>
                   </div>
 
                   {/* Actions Executed */}
-                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
+                  <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs space-y-3 min-w-0">
                     <div className="flex items-center justify-between text-slate-500">
                       <span className="text-xs font-bold uppercase tracking-wider">Approved Actions</span>
-                      <History className="w-4 h-4 text-indigo-600" />
+                      <History className="w-4 h-4 text-indigo-600 shrink-0" />
                     </div>
-                    <div className="font-display font-extrabold text-2xl text-slate-900">
+                    <div className="font-display font-extrabold text-2xl text-slate-900 truncate">
                       {planInfo.hasActionsAudit ? actions.length : 'Business Only'}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500 truncate">
                       {planInfo.hasActionsAudit ? 'Logged in audit trail' : 'Requires Business plan'}
                     </div>
                   </div>
@@ -962,20 +962,20 @@ export const LiveDashboardPage: React.FC = () => {
                 </div>
 
                 {/* Monthly Cloud Budget & Automated HTML Email Alerts Card */}
-                <div className="p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
+                <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-2xs space-y-4">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3 min-w-0">
                       <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
                         budget?.isAlertTriggered ? 'bg-amber-100 text-amber-700' : 'bg-blue-50 text-[#2563EB]'
                       }`}>
                         <Wallet className="w-5 h-5" />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           <h3 className="font-display font-extrabold text-base text-slate-900">
                             Monthly Cloud Budget & Alert Threshold
                           </h3>
-                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
                             budget?.isAlertTriggered
                               ? 'bg-amber-50 text-amber-800 border-amber-200 animate-pulse'
                               : 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -989,7 +989,7 @@ export const LiveDashboardPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setShowEmailPreviewModal(true)}
@@ -1012,8 +1012,8 @@ export const LiveDashboardPage: React.FC = () => {
 
                   {/* Spend Stats & Progress Bar */}
                   <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                      <div className="flex items-baseline gap-2">
+                    <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+                      <div className="flex flex-wrap items-baseline gap-2 min-w-0">
                         <span className="text-2xl font-display font-extrabold text-slate-900">
                           {budget?.currency === 'USD' ? '$' : '₹'}{(budget?.currentSpend ?? 8.06).toFixed(2)}
                         </span>
@@ -1022,7 +1022,7 @@ export const LiveDashboardPage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-medium text-slate-600">
                         <span>Alert Threshold: <strong className="text-slate-900">{budget?.thresholdPercent ?? 85}%</strong> ({budget?.currency === 'USD' ? '$' : '₹'}{(((budget?.monthlyBudget ?? 500) * (budget?.thresholdPercent ?? 85)) / 100).toFixed(2)})</span>
                         <span className="w-1 h-1 rounded-full bg-slate-300" />
                         <span className="font-bold text-slate-800">{(budget?.percentConsumed ?? 1.6).toFixed(1)}% Used</span>
@@ -1043,12 +1043,12 @@ export const LiveDashboardPage: React.FC = () => {
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 pt-1">
-                      <div className="flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-slate-400" />
-                        <span>Alert notifications dispatched to: <strong className="text-slate-700">{budget?.alertEmail || 'billing@company.com'}</strong></span>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">Alert notifications dispatched to: <strong className="text-slate-700">{budget?.alertEmail || 'billing@company.com'}</strong></span>
                       </div>
-                      <div>
+                      <div className="shrink-0">
                         {budget?.lastAlertSent ? (
                           <span>Last alert dispatched: <strong className="text-slate-700">{new Date(budget.lastAlertSent).toLocaleDateString()}</strong></span>
                         ) : (
@@ -1060,8 +1060,8 @@ export const LiveDashboardPage: React.FC = () => {
                 </div>
 
                 {/* Scan Action Banner */}
-                <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-slate-800">
-                  <div className="space-y-2 max-w-2xl">
+                <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-xl flex flex-col xl:flex-row xl:items-center justify-between gap-6 border border-slate-800">
+                  <div className="space-y-2 max-w-2xl min-w-0">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-bold">
                       <Activity className="w-3.5 h-3.5" />
                       <span>Autonomous 6-Agent FinOps Pipeline</span>
@@ -1240,55 +1240,57 @@ export const LiveDashboardPage: React.FC = () => {
                 </div>
 
                 <div className="rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                        <th className="p-4">Resource ID</th>
-                        <th className="p-4">Service</th>
-                        <th className="p-4">Name / Tag</th>
-                        <th className="p-4">Region</th>
-                        <th className="p-4">State</th>
-                        <th className="p-4">Instance Type</th>
-                        <th className="p-4">Last Synced</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {filteredResources.map((res) => (
-                        <tr key={res.resource_id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="p-4 font-mono font-bold text-slate-900">
-                            {res.resource_id}
-                          </td>
-                          <td className="p-4">
-                            <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-slate-100 text-slate-700">
-                              {res.resource_type}
-                            </span>
-                          </td>
-                          <td className="p-4 font-medium text-slate-800">
-                            {res.resource_name || '—'}
-                          </td>
-                          <td className="p-4 text-slate-500 font-mono text-[11px]">
-                            {res.region}
-                          </td>
-                          <td className="p-4">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                              res.state === 'running' 
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                                : 'bg-slate-100 text-slate-600 border border-slate-200'
-                            }`}>
-                              <span className={`w-1.5 h-1.5 rounded-full ${res.state === 'running' ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                              <span>{res.state}</span>
-                            </span>
-                          </td>
-                          <td className="p-4 font-mono text-slate-700">
-                            {res.instance_type || '—'}
-                          </td>
-                          <td className="p-4 text-slate-400 font-mono text-[11px]">
-                            {res.last_seen_at ? new Date(res.last_seen_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Live'}
-                          </td>
+                  <div className="overflow-x-auto w-full">
+                    <table className="w-full text-left text-xs border-collapse min-w-[640px]">
+                      <thead>
+                        <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                          <th className="p-4">Resource ID</th>
+                          <th className="p-4">Service</th>
+                          <th className="p-4">Name / Tag</th>
+                          <th className="p-4">Region</th>
+                          <th className="p-4">State</th>
+                          <th className="p-4">Instance Type</th>
+                          <th className="p-4">Last Synced</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {filteredResources.map((res) => (
+                          <tr key={res.resource_id} className="hover:bg-slate-50/60 transition-colors">
+                            <td className="p-4 font-mono font-bold text-slate-900">
+                              {res.resource_id}
+                            </td>
+                            <td className="p-4">
+                              <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-slate-100 text-slate-700">
+                                {res.resource_type}
+                              </span>
+                            </td>
+                            <td className="p-4 font-medium text-slate-800">
+                              {res.resource_name || '—'}
+                            </td>
+                            <td className="p-4 text-slate-500 font-mono text-[11px]">
+                              {res.region}
+                            </td>
+                            <td className="p-4">
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                                res.state === 'running' 
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                                  : 'bg-slate-100 text-slate-600 border border-slate-200'
+                              }`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${res.state === 'running' ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                                <span>{res.state}</span>
+                              </span>
+                            </td>
+                            <td className="p-4 font-mono text-slate-700">
+                              {res.instance_type || '—'}
+                            </td>
+                            <td className="p-4 text-slate-400 font-mono text-[11px]">
+                              {res.last_seen_at ? new Date(res.last_seen_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Live'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
               </div>
@@ -1489,62 +1491,64 @@ export const LiveDashboardPage: React.FC = () => {
                     </div>
 
                     <div className="rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs">
-                      <table className="w-full text-left text-xs border-collapse">
-                        <thead>
-                          <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                            <th className="p-4">Action ID</th>
-                            <th className="p-4">Target Resource</th>
-                            <th className="p-4">Action Type</th>
-                            <th className="p-4">Status</th>
-                            <th className="p-4">Risk</th>
-                            <th className="p-4">Reason</th>
-                            <th className="p-4">Executed At</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {actions.length === 0 ? (
-                            <tr>
-                              <td colSpan={7} className="p-8 text-center text-slate-400">
-                                No actions approved yet. When you approve recommendations, they appear in this ledger.
-                              </td>
+                      <div className="overflow-x-auto w-full">
+                        <table className="w-full text-left text-xs border-collapse min-w-[640px]">
+                          <thead>
+                            <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                              <th className="p-4">Action ID</th>
+                              <th className="p-4">Target Resource</th>
+                              <th className="p-4">Action Type</th>
+                              <th className="p-4">Status</th>
+                              <th className="p-4">Risk</th>
+                              <th className="p-4">Reason</th>
+                              <th className="p-4">Executed At</th>
                             </tr>
-                          ) : (
-                            actions.map((act) => (
-                              <tr key={act.id} className="hover:bg-slate-50/60 transition-colors">
-                                <td className="p-4 font-mono font-bold text-slate-900">
-                                  #{act.id}
-                                </td>
-                                <td className="p-4 font-mono font-medium text-slate-800">
-                                  {act.resource_id}
-                                </td>
-                                <td className="p-4">
-                                  <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-blue-50 text-[#2563EB] border border-blue-200">
-                                    {act.action_type}
-                                  </span>
-                                </td>
-                                <td className="p-4">
-                                  <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${
-                                    act.action_status === 'approved'
-                                      ? 'bg-emerald-50 text-emerald-700'
-                                      : 'bg-slate-100 text-slate-600'
-                                  }`}>
-                                    {act.action_status.toUpperCase()}
-                                  </span>
-                                </td>
-                                <td className="p-4 font-semibold text-slate-700">
-                                  {act.risk_level}
-                                </td>
-                                <td className="p-4 text-slate-600 max-w-xs truncate" title={act.reason}>
-                                  {act.reason || '—'}
-                                </td>
-                                <td className="p-4 font-mono text-[11px] text-slate-400">
-                                  {act.created_at ? new Date(act.created_at).toLocaleString() : 'Recent'}
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {actions.length === 0 ? (
+                              <tr>
+                                <td colSpan={7} className="p-8 text-center text-slate-400">
+                                  No actions approved yet. When you approve recommendations, they appear in this ledger.
                                 </td>
                               </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
+                            ) : (
+                              actions.map((act) => (
+                                <tr key={act.id} className="hover:bg-slate-50/60 transition-colors">
+                                  <td className="p-4 font-mono font-bold text-slate-900">
+                                    #{act.id}
+                                  </td>
+                                  <td className="p-4 font-mono font-medium text-slate-800">
+                                    {act.resource_id}
+                                  </td>
+                                  <td className="p-4">
+                                    <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-blue-50 text-[#2563EB] border border-blue-200">
+                                      {act.action_type}
+                                    </span>
+                                  </td>
+                                  <td className="p-4">
+                                    <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${
+                                      act.action_status === 'approved'
+                                        ? 'bg-emerald-50 text-emerald-700'
+                                        : 'bg-slate-100 text-slate-600'
+                                    }`}>
+                                      {act.action_status.toUpperCase()}
+                                    </span>
+                                  </td>
+                                  <td className="p-4 font-semibold text-slate-700">
+                                    {act.risk_level}
+                                  </td>
+                                  <td className="p-4 text-slate-600 max-w-xs truncate" title={act.reason}>
+                                    {act.reason || '—'}
+                                  </td>
+                                  <td className="p-4 font-mono text-[11px] text-slate-400">
+                                    {act.created_at ? new Date(act.created_at).toLocaleString() : 'Recent'}
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1578,55 +1582,57 @@ export const LiveDashboardPage: React.FC = () => {
                 </div>
 
                 <div className="rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                        <th className="p-4">Run ID</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4">Assets Analyzed</th>
-                        <th className="p-4">Proposals Generated</th>
-                        <th className="p-4">Estimated Savings</th>
-                        <th className="p-4">Completed At</th>
-                        <th className="p-4 text-right">PDF File</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {reports.map((rep) => (
-                        <tr key={rep.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="p-4 font-mono font-bold text-slate-900">
-                            #{rep.id}
-                          </td>
-                          <td className="p-4">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              {rep.status.toUpperCase()}
-                            </span>
-                          </td>
-                          <td className="p-4 font-semibold text-slate-800">
-                            {rep.resources_analyzed} assets
-                          </td>
-                          <td className="p-4 font-semibold text-slate-800">
-                            {rep.recommendations_generated}
-                          </td>
-                          <td className="p-4 font-bold text-emerald-600">
-                            +{formatMoney(rep.estimated_savings)}/mo
-                          </td>
-                          <td className="p-4 font-mono text-[11px] text-slate-500">
-                            {rep.completed_at ? new Date(rep.completed_at).toLocaleString() : 'In Progress'}
-                          </td>
-                          <td className="p-4 text-right">
-                            <a
-                              href="/api/reports/latest/pdf"
-                              download
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 text-[#2563EB] hover:bg-blue-100 font-bold text-xs transition-colors"
-                            >
-                              <Download className="w-3 h-3" />
-                              <span>PDF</span>
-                            </a>
-                          </td>
+                  <div className="overflow-x-auto w-full">
+                    <table className="w-full text-left text-xs border-collapse min-w-[640px]">
+                      <thead>
+                        <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                          <th className="p-4">Run ID</th>
+                          <th className="p-4">Status</th>
+                          <th className="p-4">Assets Analyzed</th>
+                          <th className="p-4">Proposals Generated</th>
+                          <th className="p-4">Estimated Savings</th>
+                          <th className="p-4">Completed At</th>
+                          <th className="p-4 text-right">PDF File</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {reports.map((rep) => (
+                          <tr key={rep.id} className="hover:bg-slate-50/60 transition-colors">
+                            <td className="p-4 font-mono font-bold text-slate-900">
+                              #{rep.id}
+                            </td>
+                            <td className="p-4">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {rep.status.toUpperCase()}
+                              </span>
+                            </td>
+                            <td className="p-4 font-semibold text-slate-800">
+                              {rep.resources_analyzed} assets
+                            </td>
+                            <td className="p-4 font-semibold text-slate-800">
+                              {rep.recommendations_generated}
+                            </td>
+                            <td className="p-4 font-bold text-emerald-600">
+                              +{formatMoney(rep.estimated_savings)}/mo
+                            </td>
+                            <td className="p-4 font-mono text-[11px] text-slate-500">
+                              {rep.completed_at ? new Date(rep.completed_at).toLocaleString() : 'In Progress'}
+                            </td>
+                            <td className="p-4 text-right">
+                              <a
+                                href="/api/reports/latest/pdf"
+                                download
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 text-[#2563EB] hover:bg-blue-100 font-bold text-xs transition-colors"
+                              >
+                                <Download className="w-3 h-3" />
+                                <span>PDF</span>
+                              </a>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
               </div>
